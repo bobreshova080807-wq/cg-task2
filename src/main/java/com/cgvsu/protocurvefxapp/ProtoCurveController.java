@@ -31,18 +31,24 @@ public class ProtoCurveController {
     }
 
     private void handlePrimaryClick(GraphicsContext graphicsContext, MouseEvent event) {
-        final Point2D clickPoint = new Point2D(event.getX(), event.getY());
+//        final Point2D clickPoint = new Point2D(event.getX(), event.getY());
+//
+//        final int POINT_RADIUS = 3;
+//        graphicsContext.fillOval(
+//                clickPoint.getX() - POINT_RADIUS, clickPoint.getY() - POINT_RADIUS,
+//                2 * POINT_RADIUS, 2 * POINT_RADIUS);
+//
+//        if (points.size() > 0) {
+//            final Point2D lastPoint = points.get(points.size() - 1);
+//            graphicsContext.strokeLine(lastPoint.getX(), lastPoint.getY(), clickPoint.getX(), clickPoint.getY());
+//        }
+        points.add(new Point2D(event.getX(), event.getY()));
+        redraw();
+    }
 
-        final int POINT_RADIUS = 3;
-        graphicsContext.fillOval(
-                clickPoint.getX() - POINT_RADIUS, clickPoint.getY() - POINT_RADIUS,
-                2 * POINT_RADIUS, 2 * POINT_RADIUS);
 
-        if (points.size() > 0) {
-            final Point2D lastPoint = points.get(points.size() - 1);
-            graphicsContext.strokeLine(lastPoint.getX(), lastPoint.getY(), clickPoint.getX(), clickPoint.getY());
-        }
-        points.add(clickPoint);
+    private void redraw(){
+
     }
 
 }
