@@ -19,22 +19,60 @@ public class ProtoCurveController {
 
     ArrayList<Point2D> points = new ArrayList<Point2D>();
 
+    private int draggedPointIndex = -1;
+
     @FXML
     private void initialize() {
         anchorPane.prefWidthProperty().addListener((ov, oldValue, newValue) -> canvas.setWidth(newValue.doubleValue()));
         anchorPane.prefHeightProperty().addListener((ov, oldValue, newValue) -> canvas.setHeight(newValue.doubleValue()));
 
-        canvas.setOnMouseClicked(event -> {
-            switch (event.getButton()) {
-                case PRIMARY -> handlePrimaryClick(canvas.getGraphicsContext2D(), event);
+        canvas.setOnMousePressed(event -> { // рисование точки, если точка не попала в области перетаскивания
+            double x = event.getX();
+            double y = event.getY();
+            int index = findNearestPointIndex(x, y, 10);
+
+            if (index != -1){
+                draggedPointIndex = index;
+            }
+            else {
+                points.add(new Point2D(event.getX(), event.getY()));
+                redraw();
             }
         });
+
+        canvas.setOnMouseDragged(event -> { //обновление координаты точки / перерисовка
+            if (draggedPointIndex != -1){
+                points.set(draggedPointIndex, new Point2D(event.getX(), event.getY()));
+                redraw();
+            }
+        });
+
+        canvas.setOnMouseReleased(event -> { // сброс индекса
+            draggedPointIndex = -1;
+        });
+
     }
 
-    private void handlePrimaryClick(GraphicsContext graphicsContext2D, MouseEvent event) {
+    private int findNearestPointIndex(double mouseX, double mouseY, double lim){ // возвращает индекс точки
 
-        points.add(new Point2D(event.getX(), event.getY()));
-        redraw();
+        double rMin = Double.MAX_VALUE;
+        int index = -1;
+
+        for (int i = 0; i <= points.size() - 1; i++){
+            Point2D point2D = points.get(i);
+
+            double dx = mouseX - point2D.getX();
+            double dy = mouseY - point2D.getY();
+            double r = Math.sqrt((Math.pow(dx, 2) + Math.pow(dy, 2)));
+
+            if (r < rMin){
+                rMin = r;
+                index = i;
+            }
+        }
+
+        if (rMin < lim) {return index;}
+        else {return -1;}
 
     }
 
